@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  USER
+  REVIEWER
+  APPROVER
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  username  String   @unique
+  password  String
+  role      Role     @default(USER)
+  dept      String?
+  createdAt DateTime @default(now())
+
+  @@index([email])
+  @@index([username])
+}
+
+model Document {
+  id            Int      @id @default(autoincrement())
+  documentNo    String   @unique
+  isoType       String?          // optional
+  requestFrom   String
+  dept          String
+  docType       String
+  docName       String
+  objective     String
+  status        String   @default("DRAFT") // DRAFT | SUBMITTED | REVIEWED | APPROVED
+
+  createdBy     String                    
+  createdAt     DateTime @default(now())
+  modifiedBy    String?
+  modifiedDate  DateTime?
+
+  reviewedBy    String?
+  reviewedDate  DateTime?
+  approval1By   String?
+  approval1Date DateTime?
+  approval2By   String?
+  approval2Date DateTime?
+
+  inputBox1     String?   @db.Text
+  inputBox2     String?   @db.Text
+  inputBox3     String?   @db.Text
+  inputBox4     String?   @db.Text
+  inputBox5     String?   @db.Text
+  inputBox6     String?   @db.Text
+
+  attachmentPath   String?  
+  generatedPdfPath String?   
+  generatedAt      DateTime?
+
+  @@index([documentNo])
+  @@index([status])
+  @@index([createdBy])
+}
